@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --text-primary: #0f172a;
+  --text-muted: #475569;
+  --brand-ocean: #0284c7;
+  --brand-cyan: #0891b2;
+  --border-subtle: #e2e8f0;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  line-height: 1.55;
+}
+
+.large-text-mode {
+  font-size: 1.08rem;
+}
+
+.large-text-mode .text-xs {
+  font-size: 0.875rem !important;
+}
+
+.large-text-mode .text-sm {
+  font-size: 1rem !important;
+}
+
+.high-contrast {
+  --bg-canvas: #09111f;
+  --bg-surface: #111c30;
+  --text-primary: #f8fafc;
+  --text-muted: #cbd5e1;
+  --border-subtle: #273752;
+  background-color: #09111f !important;
+  color: #f8fafc !important;
+}
+
+.high-contrast .surface-card {
+  background-color: #111c30 !important;
+  border-color: #273752 !important;
+  color: #f8fafc !important;
+}
+
+.high-contrast .muted-text {
+  color: #cbd5e1 !important;
+}
+
+.high-contrast .soft-panel {
+  background-color: #17253e !important;
+  border-color: #2c3e5e !important;
+}
+
+.leaflet-container {
+  font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+  z-index: 10;
+}
