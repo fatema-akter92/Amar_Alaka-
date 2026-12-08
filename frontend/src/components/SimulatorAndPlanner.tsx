@@ -68,8 +68,43 @@ export function SimulatorAndPlanner({
     }
   };
 
+  const affordableActions = planResult
+    ? planResult.civic_actions.filter((a) => a.within_budget)
+    : [];
+  const totalRiskDrop = affordableActions.reduce((s, a) => s + a.risk_reduction_pts, 0);
+
   return (
-    <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div className="space-y-6">
+      {/* Clear How-It-Works Guide */}
+      <div className="rounded-2xl border border-cyan-200 bg-cyan-50/50 p-5 surface-card">
+        <h3 className="text-base font-extrabold text-slate-900 mb-2">
+          {lang === 'bn'
+            ? 'সিমুলেটর ও ডুয়াল-মোড AI প্ল্যানার কীভাবে কাজ করে?'
+            : 'How the Climate Simulator & Dual-Mode AI Planner Work'}
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm text-slate-700 muted-text">
+          <div className="rounded-xl bg-white border border-slate-200 p-3.5 soft-panel">
+            <strong className="text-[#0284C7]">১. ঝুঁকি পরীক্ষা (Simulator):</strong>{' '}
+            {lang === 'bn'
+              ? 'বৃষ্টি বাড়লে বা ড্রেন পরিষ্কার করলে এলাকার রিস্ক স্কোর কতটা বদলাবে তা স্লাইডার দিয়ে রিয়েল-টাইম পরীক্ষা করুন।'
+              : 'Slide rainfall & drain cleanup assumptions to see how area risk shifts.'}
+          </div>
+          <div className="rounded-xl bg-white border border-slate-200 p-3.5 soft-panel">
+            <strong className="text-[#0284C7]">২. প্রশাসন / বাজেট মোড:</strong>{' '}
+            {lang === 'bn'
+              ? 'ওয়ার্ড/সিটি কর্পোরেশনের বাজেট দিলে AI সবচেয়ে জরুরি কাজগুলো (যেমন খোলা ম্যানহোল ব্যারিকেড) অগ্রাধিকার অনুযায়ী সাজিয়ে দেয়।'
+              : 'Set available budget (Lakh ৳) to auto-rank life-safety & drainage actions.'}
+          </div>
+          <div className="rounded-xl bg-white border border-slate-200 p-3.5 soft-panel">
+            <strong className="text-[#0891B2]">৩. কমিউনিটি অ্যাকশন মোড:</strong>{' '}
+            {lang === 'bn'
+              ? 'বাজেট ছাড়াই এলাকার মানুষ নিজেরা ড্রেন পরিষ্কার ও সতর্কতা কাজে ভলান্টিয়ার হিসেবে "যোগ দিন" বাটনে যুক্ত হতে পারে।'
+              : 'Neighbors can join zero-cost local drain cleanup & warning drives.'}
+          </div>
+        </div>
+      </div>
+
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Climate Scenario Simulator */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm surface-card">
         <div className="flex items-center gap-3 mb-4">
@@ -285,6 +320,15 @@ export function SimulatorAndPlanner({
 
         {plannerTab === 'civic' && planResult && (
           <div className="space-y-3 max-h-[300px] overflow-y-auto pr-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-xs font-bold text-emerald-900">
+              <span>
+                ✅ {affordableActions.length}{' '}
+                {lang === 'bn' ? 'টি কাজ বর্তমান বাজেটে সম্ভব' : 'actions within budget'}
+              </span>
+              <span>
+                📉 {lang === 'bn' ? 'সম্ভাব্য ঝুঁকি কমবে:' : 'Potential Risk Drop:'} -{totalRiskDrop} pts
+              </span>
+            </div>
             {planResult.civic_actions.map((act) => (
               <div
                 key={act.id}
@@ -384,5 +428,6 @@ export function SimulatorAndPlanner({
         )}
       </div>
     </section>
+    </div>
   );
 }

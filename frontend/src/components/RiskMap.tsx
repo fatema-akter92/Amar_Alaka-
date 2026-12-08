@@ -204,7 +204,9 @@ export function RiskMap({
 
       const title = lang === 'bn' ? r.title_bn : r.title_en;
       const catLabel = lang === 'bn' ? meta.labelBn : meta.labelEn;
-      const gmapsUrl = `https://maps.google.com/?q=${r.lat},${r.lon}`;
+      const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+        `${r.landmark}, ${area.name_en}, Bangladesh`
+      )}`;
       marker.bindPopup(`
         <div style="min-width:230px;font-family:inherit;">
           <div style="font-size:11px;font-weight:700;color:${meta.color};text-transform:uppercase;margin-bottom:3px;">
@@ -294,7 +296,9 @@ export function RiskMap({
     });
   };
 
-  const areaGoogleMapsUrl = `https://maps.google.com/?q=${area.lat},${area.lon}`;
+  const areaGoogleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    `${area.name_en}, Bangladesh`
+  )}`;
 
   return (
     <section className="space-y-6">
@@ -479,7 +483,9 @@ export function RiskMap({
           <div className="lg:col-span-5 flex flex-col gap-3 max-h-[505px] overflow-y-auto pr-1">
             {filteredReports.map((r) => {
               const meta = CATEGORY_META[r.category];
-              const gmapsPin = `https://maps.google.com/?q=${r.lat},${r.lon}`;
+              const gmapsPin = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                `${r.landmark}, ${area.name_en}, Bangladesh`
+              )}`;
               return (
                 <div
                   key={r.id}

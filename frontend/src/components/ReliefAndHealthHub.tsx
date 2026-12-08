@@ -68,6 +68,7 @@ const SYMPTOM_GUIDES = [
 
 export function ReliefAndHealthHub({ lang, area, items, onUpdated }: Props) {
   const [selectedSymptom, setSelectedSymptom] = useState(SYMPTOM_GUIDES[0].id);
+  const [bloodFilter, setBloodFilter] = useState('all');
   const [showAdd, setShowAdd] = useState(false);
   const [cat, setCat] = useState<ReliefItem['category']>('water');
   const [title, setTitle] = useState('');
@@ -316,6 +317,68 @@ export function ReliefAndHealthHub({ lang, area, items, onUpdated }: Props) {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      {/* Emergency Blood & Rescue Volunteer Directory */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm surface-card">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 className="text-xl font-extrabold text-slate-900">
+              {lang === 'bn'
+                ? 'জরুরি রক্তদান ও রেসকিউ ভলান্টিয়ার ডিরেক্টরি'
+                : 'Emergency Blood & Rescue Volunteer Directory'}
+            </h2>
+            <p className="text-sm text-slate-600 muted-text">
+              {lang === 'bn'
+                ? 'দুর্যোগকালীন রক্তের প্রয়োজনে বা বোট/অ্যাম্বুলেন্স সহায়তার জন্য স্বেচ্ছাসেবীদের সাথে যোগাযোগ করুন'
+                : 'Connect with local blood donors & boat/ambulance rescue volunteers'}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {['all', 'O+', 'A+', 'B+', 'AB+'].map((bg) => (
+              <button
+                key={bg}
+                onClick={() => setBloodFilter(bg)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold border cursor-pointer ${
+                  bloodFilter === bg
+                    ? 'bg-[#0284C7] text-white border-[#0284C7]'
+                    : 'bg-slate-50 text-slate-700 border-slate-200'
+                }`}
+              >
+                {bg === 'all' ? (lang === 'bn' ? 'সব গ্রুপ' : 'All') : bg}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[
+            { name: 'Tanvir Ahmed', group: 'O+', role: 'Blood Donor & Rescue Boat', phone: '01712-345678' },
+            { name: 'Nusrat Jahan', group: 'A+', role: 'Red Crescent First-Aid Volunteer', phone: '01815-987654' },
+            { name: 'Kamrul Islam', group: 'B+', role: 'Emergency Ambulance Coordinator', phone: '01911-445566' },
+            { name: 'Mehedi Hasan', group: 'AB+', role: 'Student Relief & Water Delivery', phone: '01614-778899' },
+            { name: 'Farhana Yasmin', group: 'O+', role: 'Community Medical Support', phone: '01722-112233' },
+            { name: 'Sajidul Haque', group: 'A+', role: 'Local Boat & Shelter Guide', phone: '01552-667788' },
+          ]
+            .filter((v) => bloodFilter === 'all' || v.group === bloodFilter)
+            .map((v) => (
+              <div
+                key={v.phone}
+                className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 soft-panel flex items-center justify-between gap-3"
+              >
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-md bg-red-100 px-2 py-0.5 text-xs font-extrabold text-red-800">
+                      {v.group}
+                    </span>
+                    <span className="text-sm font-extrabold text-slate-900">{v.name}</span>
+                  </div>
+                  <p className="text-xs text-slate-600 muted-text mt-1">{v.role}</p>
+                  <p className="text-xs font-bold text-[#0284C7] mt-1">📞 {v.phone}</p>
+                </div>
+              </div>
+            ))}
         </div>
       </section>
     </div>

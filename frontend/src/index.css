@@ -21,18 +21,7 @@ body {
   line-height: 1.55;
 }
 
-.large-text-mode {
-  font-size: 1.08rem;
-}
-
-.large-text-mode .text-xs {
-  font-size: 0.875rem !important;
-}
-
-.large-text-mode .text-sm {
-  font-size: 1rem !important;
-}
-
+/* Complete Dark Mode (High-Contrast) Overrides */
 .high-contrast {
   --bg-canvas: #09111f;
   --bg-surface: #111c30;
@@ -49,13 +38,84 @@ body {
   color: #f8fafc !important;
 }
 
-.high-contrast .muted-text {
-  color: #cbd5e1 !important;
-}
-
 .high-contrast .soft-panel {
   background-color: #17253e !important;
   border-color: #2c3e5e !important;
+  color: #f8fafc !important;
+}
+
+.high-contrast .muted-text,
+.high-contrast .text-slate-600,
+.high-contrast .text-slate-500,
+.high-contrast .text-slate-400 {
+  color: #cbd5e1 !important;
+}
+
+.high-contrast .text-slate-900,
+.high-contrast .text-slate-800,
+.high-contrast .text-slate-700 {
+  color: #f8fafc !important;
+}
+
+.high-contrast .bg-white,
+.high-contrast .bg-white\/95,
+.high-contrast .bg-\[\#F8FAFC\],
+.high-contrast .bg-slate-50,
+.high-contrast .bg-slate-100 {
+  background-color: #111c30 !important;
+  border-color: #273752 !important;
+  color: #f8fafc !important;
+}
+
+.high-contrast .bg-cyan-50,
+.high-contrast .bg-cyan-50\/40,
+.high-contrast .bg-cyan-50\/50,
+.high-contrast .bg-cyan-50\/70,
+.high-contrast .bg-sky-50,
+.high-contrast .bg-sky-50\/40,
+.high-contrast .bg-blue-50,
+.high-contrast .bg-blue-50\/75,
+.high-contrast .bg-red-50,
+.high-contrast .bg-red-50\/75,
+.high-contrast .bg-red-50\/90,
+.high-contrast .bg-amber-50,
+.high-contrast .bg-amber-50\/75,
+.high-contrast .bg-violet-50\/75,
+.high-contrast .bg-teal-50,
+.high-contrast .bg-teal-50\/40,
+.high-contrast .bg-emerald-50 {
+  background-color: #16243d !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+.high-contrast .text-cyan-900,
+.high-contrast .text-cyan-950,
+.high-contrast .text-sky-900,
+.high-contrast .text-blue-900,
+.high-contrast .text-red-900,
+.high-contrast .text-red-800,
+.high-contrast .text-amber-900,
+.high-contrast .text-amber-950,
+.high-contrast .text-violet-900,
+.high-contrast .text-teal-800,
+.high-contrast .text-teal-700,
+.high-contrast .text-emerald-800,
+.high-contrast .text-emerald-900 {
+  color: #e2e8f0 !important;
+}
+
+.high-contrast select,
+.high-contrast input,
+.high-contrast textarea {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+.high-contrast option {
+  background-color: #0f172a;
+  color: #f8fafc;
 }
 
 .leaflet-container {

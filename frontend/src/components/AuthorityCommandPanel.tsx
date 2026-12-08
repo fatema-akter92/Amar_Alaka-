@@ -44,6 +44,7 @@ export function AuthorityCommandPanel({
 }: Props) {
   const [notes, setNotes] = useState<Record<number, string>>({});
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'dispatched' | 'resolved'>('all');
 
   const [showNewMission, setShowNewMission] = useState(false);
   const [agency, setAgency] = useState<LocalityMission['agency']>('unicef');
@@ -112,8 +113,43 @@ export function AuthorityCommandPanel({
     return lang === 'bn' ? 'পদক্ষেপের অপেক্ষায়' : 'Pending Review';
   };
 
+  const dispatchedCount = reports.filter((r) => r.authority_status === 'dispatched').length;
+  const resolvedCount = reports.filter((r) => r.authority_status === 'resolved').length;
+  const filteredReports =
+    statusFilter === 'all'
+      ? reports
+      : reports.filter((r) => r.authority_status === statusFilter);
+
   return (
     <div className="space-y-6">
+      {/* Authority Accountability Metrics */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs surface-card">
+          <div className="text-xs font-bold uppercase text-slate-500 muted-text">
+            {lang === 'bn' ? 'এলাকার মোট অভিযোগ' : 'Total Area Reports'}
+          </div>
+          <div className="mt-1 text-2xl font-black text-slate-900">{reports.length}</div>
+        </div>
+        <div className="rounded-2xl border border-cyan-200 bg-cyan-50/50 p-4 shadow-xs surface-card">
+          <div className="text-xs font-bold uppercase text-cyan-800">
+            {lang === 'bn' ? 'টিম পাঠানো হয়েছে' : 'Teams Dispatched'}
+          </div>
+          <div className="mt-1 text-2xl font-black text-[#0891B2]">{dispatchedCount}</div>
+        </div>
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 shadow-xs surface-card">
+          <div className="text-xs font-bold uppercase text-emerald-800">
+            {lang === 'bn' ? 'সমাধান সম্পন্ন' : 'Officially Resolved'}
+          </div>
+          <div className="mt-1 text-2xl font-black text-emerald-700">{resolvedCount}</div>
+        </div>
+        <div className="rounded-2xl border border-sky-200 bg-sky-50/50 p-4 shadow-xs surface-card">
+          <div className="text-xs font-bold uppercase text-sky-800">
+            {lang === 'bn' ? 'UNICEF / সিটি কর্পোরেশন মিশন' : 'Joint Missions'}
+          </div>
+          <div className="mt-1 text-2xl font-black text-[#0284C7]">{missions.length}</div>
+        </div>
+      </section>
+
       {/* Joint City Corporation & UNICEF WASH / Locality Missions */}
       <section className="rounded-2xl border border-sky-200 bg-white p-6 shadow-sm surface-card">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
@@ -316,8 +352,31 @@ export function AuthorityCommandPanel({
           )}
         </div>
 
+        <div className="flex flex-wrap gap-2 mb-4">
+          {[
+            { id: 'all', labelBn: `সব (${reports.length})`, labelEn: `All (${reports.length})` },
+            { id: 'pending', labelBn: 'অপেক্ষমান (Pending)', labelEn: 'Pending' },
+            { id: 'dispatched', labelBn: `টিম পাঠানো (${dispatchedCount})`, labelEn: `Dispatched (${dispatchedCount})` },
+            { id: 'resolved', labelBn: `সমাধান সম্পন্ন (${resolvedCount})`, labelEn: `Resolved (${resolvedCount})` },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() =>
+                setStatusFilter(tab.id as 'all' | 'pending' | 'dispatched' | 'resolved')
+              }
+              className={`rounded-full px-3.5 py-1.5 text-xs font-bold border transition cursor-pointer ${
+                statusFilter === tab.id
+                  ? 'bg-[#0284C7] text-white border-[#0284C7]'
+                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+              }`}
+            >
+              {lang === 'bn' ? tab.labelBn : tab.labelEn}
+            </button>
+          ))}
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {reports.map((r) => (
+          {filteredReports.map((r) => (
             <div
               key={r.id}
               className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 soft-panel flex flex-col justify-between gap-3"

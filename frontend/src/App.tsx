@@ -26,12 +26,13 @@ import {
   fetchDashboard,
   getStoredAuth,
   joinCleanupApi,
-  loginApi,
   saveAuth,
   voteReportApi,
 } from './api';
+import { buildInstantDashboard, INITIAL_AREAS } from './fallbackData';
 import { AuthorityCommandPanel } from './components/AuthorityCommandPanel';
 import { BanglaAssistantAndEvidence } from './components/BanglaAssistantAndEvidence';
+import { CivicAuditAndRescueHub } from './components/CivicAuditAndRescueHub';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { ReliefAndHealthHub } from './components/ReliefAndHealthHub';
@@ -44,20 +45,30 @@ import type { Area, AuthUser, DashboardData, Lang } from './types';
 export function App() {
   const [lang, setLang] = useState<Lang>('bn');
   const [highContrast, setHighContrast] = useState(false);
-  const [largeText, setLargeText] = useState(false);
   const [offlineMode, setOfflineMode] = useState(!navigator.onLine);
 
-  const [areas, setAreas] = useState<Area[]>([]);
+  const [areas, setAreas] = useState<Area[]>(INITIAL_AREAS);
   const [selectedSlug, setSelectedSlug] = useState(
     () => localStorage.getItem('amar_alaka_selected_slug') || 'mirpur-10'
   );
 
-  const handleSelectArea = useCallback((slug: string) => {
-    localStorage.setItem('amar_alaka_selected_slug', slug);
-    setSelectedSlug(slug);
-  }, []);
-  const [dashboard, setDashboard] = useState<DashboardData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const handleSelectArea = useCallback(
+    (slug: string) => {
+      localStorage.setItem('amar_alaka_selected_slug', slug);
+      setSelectedSlug(slug);
+      setDashboard((prev) =>
+        prev?.area.slug === slug ? prev : buildInstantDashboard(slug, areas)
+      );
+    },
+    [areas]
+  );
+  const [dashboard, setDashboard] = useState<DashboardData>(() =>
+    buildInstantDashboard(
+      localStorage.getItem('amar_alaka_selected_slug') || 'mirpur-10',
+      INITIAL_AREAS
+    )
+  );
+  const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState('');
 
   const [user, setUser] = useState<AuthUser | null>(() => getStoredAuth().user);
@@ -83,33 +94,29 @@ export function App() {
   const loadAreas = useCallback(async () => {
     try {
       const list = await fetchAreas();
-      setAreas(list);
-      if (list.length > 0 && !list.some((a) => a.slug === selectedSlug)) {
-        setSelectedSlug(list[0].slug);
+      if (list.length > 0) {
+        setAreas(list);
       }
+      setError('');
     } catch {
-      setError('Could not connect to Django backend. Start backend on port 8000.');
+      // Keep instant fallback areas visible while backend wakes up
     }
-  }, [selectedSlug]);
+  }, []);
 
   const loadDashboard = useCallback(
     async (slug: string, forceOff: boolean) => {
-      setLoading(true);
+      setSyncing(true);
       setError('');
       try {
         const data = await fetchDashboard(slug, forceOff);
         setDashboard(data);
       } catch {
-        setError(
-          lang === 'bn'
-            ? 'ডাটা লোড করা যায়নি। Django সার্ভার চালু আছে কি না দেখুন।'
-            : 'Failed to load area dashboard. Ensure Django server is running.'
-        );
+        // Keep instant snapshot visible cleanly if backend is waking up
       } finally {
-        setLoading(false);
+        setSyncing(false);
       }
     },
-    [lang]
+    []
   );
 
   useEffect(() => {
@@ -129,16 +136,6 @@ export function App() {
   const handleJoinCleanup = async (cleanupId: number) => {
     await joinCleanupApi(cleanupId);
     await loadDashboard(selectedSlug, false);
-  };
-
-  const handleQuickDemoLogin = async () => {
-    try {
-      const res = await loginApi('judge@amarelaka.com', 'Demo@1234');
-      saveAuth(res.token, res.user);
-      setUser(res.user);
-    } catch {
-      setShowAuth(true);
-    }
   };
 
   const handleOpenReport = () => {
@@ -161,15 +158,13 @@ export function App() {
     <div
       className={`min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] ${
         highContrast ? 'high-contrast' : ''
-      } ${largeText ? 'large-text-mode' : ''}`}
+      }`}
     >
       <Navbar
         lang={lang}
         onToggleLang={() => setLang((l) => (l === 'bn' ? 'en' : 'bn'))}
         highContrast={highContrast}
         onToggleContrast={() => setHighContrast((c) => !c)}
-        largeText={largeText}
-        onToggleLargeText={() => setLargeText((t) => !t)}
         offlineMode={offlineMode}
         onToggleOffline={() => setOfflineMode((o) => !o)}
         areas={areas}
@@ -177,7 +172,6 @@ export function App() {
         onSelectArea={handleSelectArea}
         user={user}
         onOpenAuth={() => setShowAuth(true)}
-        onQuickDemoLogin={handleQuickDemoLogin}
         onLogout={() => {
           clearAuth();
           setUser(null);
@@ -185,7 +179,7 @@ export function App() {
         onOpenReport={handleOpenReport}
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 space-y-6">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 space-y-10">
         {submittedNotice && (
           <section className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950 shadow-sm flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -272,20 +266,20 @@ export function App() {
           </div>
         )}
 
-        {loading && !dashboard ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-base font-semibold text-slate-500">
-            {lang === 'bn'
-              ? 'ঢাকার লাইভ ডেটা ও ম্যাপ লোড হচ্ছে...'
-              : 'Loading live Dhaka climate & hazard data...'}
+        {syncing && (
+          <div className="flex items-center justify-end text-xs font-semibold text-[#0284C7] gap-1.5">
+            <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+            <span>{lang === 'bn' ? 'লাইভ ডেটা আপডেট হচ্ছে...' : 'Syncing live data...'}</span>
           </div>
-        ) : (
-          dashboard && (
+        )}
+
+        {dashboard && (
             <Routes>
               {/* PAGE 1: CITY-SCALE EXECUTIVE DASHBOARD */}
               <Route
                 path="/"
                 element={
-                  <div className="space-y-6">
+                  <div className="space-y-10">
                     {/* City-Wide Live Telemetry Strip */}
                     <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs surface-card">
@@ -317,7 +311,9 @@ export function App() {
                           {lang === 'bn' ? 'সরাসরি গুগল ম্যাপ' : 'Google Maps Sync'}
                         </div>
                         <a
-                          href={`https://maps.google.com/?q=${dashboard.area.lat},${dashboard.area.lon}`}
+                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                            `${dashboard.area.name_en}, Bangladesh`
+                          )}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="mt-1 inline-flex items-center gap-1.5 text-lg font-extrabold text-[#0284C7] hover:underline"
@@ -590,7 +586,9 @@ export function App() {
                                 👍 {rep.still_there_count} Verified
                               </span>
                               <a
-                                href={`https://maps.google.com/?q=${rep.lat},${rep.lon}`}
+                                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                                  `${rep.landmark}, ${dashboard.area.name_en}, Bangladesh`
+                                )}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1 text-[#0284C7] hover:underline"
@@ -669,6 +667,125 @@ export function App() {
                       })}
                     </section>
 
+                    {/* 4 Urban Hazards & Citizen Action Guide */}
+                    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm surface-card">
+                      <div className="mb-4">
+                        <h2 className="text-xl font-extrabold text-slate-900">
+                          {lang === 'bn'
+                            ? 'বর্ষা ও শহরের ৪টি প্রধান ঝুঁকি এবং নাগরিক করণীয়'
+                            : '4 Key Urban Hazards & Citizen Safety Actions'}
+                        </h2>
+                        <p className="text-sm text-slate-600 muted-text">
+                          {lang === 'bn'
+                            ? 'প্রতিটি সমস্যার ধরন বুঝে দ্রুত রিপোর্ট করুন ও নিজেকে সুরক্ষিত রাখুন'
+                            : 'Identify each hazard type, report with a photo, and stay safe'}
+                        </p>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        {[
+                          {
+                            img: '/images/flood-dhaka-1.jpg',
+                            titleBn: 'বর্ষায় জলাবদ্ধতা',
+                            titleEn: 'Monsoon Waterlogging',
+                            tipBn: 'পানির উচ্চতা (গোড়ালি/হাঁটু/কোমর) উল্লেখ করে রিপোর্ট করুন ও বিকল্প রুট নিন।',
+                            tipEn: 'Report water depth (Ankle/Knee/Waist) and use safe routes.',
+                          },
+                          {
+                            img: '/images/drain-bd.jpg',
+                            titleBn: 'খোলা ম্যানহোল ও ড্রেন',
+                            titleEn: 'Open Manholes & Drains',
+                            tipBn: 'পানির নিচে থাকা খোলা ম্যানহোলে লাল পতাকা/ব্যারিকেড দিন ও জরুরি রিপোর্ট করুন।',
+                            tipEn: 'Mark uncovered pits with red flags & alert Ward Authority.',
+                          },
+                          {
+                            img: '/images/road-broken-1.jpg',
+                            titleBn: 'ভাঙা রাস্তা ও গর্ত',
+                            titleEn: 'Broken Roads & Potholes',
+                            tipBn: 'অ্যাম্বুলেন্স ও জরুরি গাড়ির নিরাপদ চলাচলের জন্য ভাঙা রাস্তার লোকেশন পিন করুন।',
+                            tipEn: 'Pin water-filled craters to keep ambulance routes clear.',
+                          },
+                          {
+                            img: '/images/garbage-dhaka.jpg',
+                            titleBn: 'ময়লার স্তূপ ও ড্রেন ব্লক',
+                            titleEn: 'Garbage & Clogged Drains',
+                            tipBn: 'ড্রেনের মুখের পলিথিন পরিষ্কার করতে কমিউনিটি ক্লিনআপ টিমে যোগ দিন।',
+                            tipEn: 'Join local cleanup drives to clear plastic-choked culverts.',
+                          },
+                        ].map((h) => (
+                          <div
+                            key={h.titleEn}
+                            className="rounded-xl border border-slate-200 bg-[#F8FAFC] overflow-hidden soft-panel"
+                          >
+                            <img src={h.img} alt={h.titleEn} className="h-32 w-full object-cover" />
+                            <div className="p-3.5">
+                              <h3 className="text-sm font-extrabold text-slate-900">
+                                {lang === 'bn' ? h.titleBn : h.titleEn}
+                              </h3>
+                              <p className="mt-1 text-xs text-slate-600 muted-text leading-relaxed">
+                                {lang === 'bn' ? h.tipBn : h.tipEn}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+
+                    {/* Nearest Shelters Quick Summary on Dashboard */}
+                    <section className="rounded-2xl border border-teal-200 bg-white p-6 shadow-sm surface-card">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                          <h2 className="text-xl font-extrabold text-slate-900">
+                            {lang === 'bn'
+                              ? `${dashboard.area.name_bn}-এর নিকটবর্তী আশ্রয়কেন্দ্র ও চিকিৎসা সেবা`
+                              : `Nearest Safe Shelters & Medical Aid — ${dashboard.area.name_en}`}
+                          </h2>
+                          <p className="text-sm text-slate-600 muted-text">
+                            {lang === 'bn'
+                              ? 'জরুরি অবস্থায় সরাসরি Google Maps-এ পথ দেখে আশ্রয়কেন্দ্রে পৌঁছান'
+                              : 'Direct Google Maps walking directions during flood emergencies'}
+                          </p>
+                        </div>
+                        <Link
+                          to="/relief"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-teal-50 px-4 py-2 text-sm font-bold text-teal-800 hover:bg-teal-100"
+                        >
+                          <span>{lang === 'bn' ? 'ত্রাণ ও স্বাস্থ্য কেন্দ্র' : 'Relief & Health Hub'}</span>
+                          <ArrowRight className="h-4 w-4" />
+                        </Link>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {dashboard.shelters.map((s) => (
+                          <div
+                            key={s.id}
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50/40 p-4"
+                          >
+                            <div>
+                              <span className="text-xs font-extrabold uppercase text-teal-800">
+                                {s.shelter_type}
+                              </span>
+                              <h3 className="text-base font-extrabold text-slate-900 mt-0.5">
+                                {lang === 'bn' ? s.name_bn : s.name_en}
+                              </h3>
+                              <p className="text-sm text-slate-600 muted-text">
+                                Capacity: {s.capacity} • 📞 {s.phone}
+                              </p>
+                            </div>
+                            <a
+                              href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                                `${s.name_en}, ${dashboard.area.name_en}, Bangladesh`
+                              )}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-teal-800"
+                            >
+                              <ExternalLink className="h-3.5 w-3.5" />
+                              <span>Google Maps</span>
+                            </a>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+
                     {/* Division-by-Division Real Bangladesh Climate Problem Gallery */}
                     <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm surface-card">
                       <div className="mb-4">
@@ -759,6 +876,98 @@ export function App() {
                       areas={areas}
                       onSelectArea={(slug) => handleSelectArea(slug)}
                     />
+
+                    {/* Unique Section Above Footer: 72-Hour Flood & Monsoon Action Timeline */}
+                    <section className="rounded-2xl border border-cyan-200 bg-white p-6 shadow-sm surface-card">
+                      <div className="mb-5">
+                        <span className="inline-block rounded-full bg-cyan-50 px-3 py-1 text-xs font-extrabold text-[#0891B2] border border-cyan-200 mb-2">
+                          {lang === 'bn' ? 'দুর্যোগ প্রস্তুতি গাইড' : '72-Hour Preparedness Protocol'}
+                        </span>
+                        <h2 className="text-xl font-extrabold text-slate-900">
+                          {lang === 'bn'
+                            ? 'বন্যা ও জলাবদ্ধতা মোকাবেলায় ৭২ ঘণ্টার নাগরিক অ্যাকশন টাইমলাইন'
+                            : '72-Hour Monsoon & Flood Citizen Action Timeline'}
+                        </h2>
+                        <p className="text-sm text-slate-600 muted-text">
+                          {lang === 'bn'
+                            ? 'ভারী বৃষ্টির আগে, জলাবদ্ধতা চলাকালীন এবং পানি নামার পর কী পদক্ষেপ নেবেন'
+                            : 'Step-by-step community actions before rain, during flooding, and post-recession'}
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        {[
+                          {
+                            phaseBn: 'ধাপ ১: বৃষ্টির আগে (প্রতিরোধ)',
+                            phaseEn: 'Phase 1: Before Heavy Rain',
+                            badge: '0–24 HRS',
+                            color: 'border-sky-200 bg-sky-50/40',
+                            itemsBn: [
+                              'বাড়ির সামনের ড্রেন ও কালভার্টের পলিথিন পরিষ্কার করুন।',
+                              'অফলাইন মোডের জন্য এলাকার ম্যাপ ও আশ্রয়কেন্দ্র সেভ রাখুন।',
+                              'জরুরি ওষুধ, শুকনো খাবার, টর্চ ও পাওয়ার ব্যাংক চার্জ দিন।',
+                            ],
+                            itemsEn: [
+                              'Clear plastic waste from neighborhood drain grates.',
+                              'Cache local shelters & hazards for Offline Emergency Mode.',
+                              'Charge power banks and pack dry food & essential medicine.',
+                            ],
+                          },
+                          {
+                            phaseBn: 'ধাপ ২: জলাবদ্ধতা চলাকালীন (সুরক্ষা)',
+                            phaseEn: 'Phase 2: During Waterlogging',
+                            badge: '24–48 HRS',
+                            color: 'border-amber-200 bg-amber-50/40',
+                            itemsBn: [
+                              'খোলা ম্যানহোল ও বৈদ্যুতিক খুঁটি থেকে অন্তত ১০ ফুট দূরে থাকুন।',
+                              'পানির উচ্চতা (গোড়ালি/হাঁটু/কোমর) ম্যাপে রিপোর্ট করে প্রতিবেশীদের সতর্ক করুন।',
+                              '১-ক্লিক অ্যালার্ট কার্ড পরিবারের WhatsApp গ্রুপে শেয়ার করুন।',
+                            ],
+                            itemsEn: [
+                              'Stay 10ft clear of submerged open manholes & electric poles.',
+                              'Report water depth on Amar Alaka to warn commuters.',
+                              'Share the 1-Click Alert Card with family & neighbors.',
+                            ],
+                          },
+                          {
+                            phaseBn: 'ধাপ ৩: পানি নামার পর (পুনরুদ্ধার)',
+                            phaseEn: 'Phase 3: Post-Flood Recovery',
+                            badge: '48–72 HRS',
+                            color: 'border-emerald-200 bg-emerald-50/40',
+                            itemsBn: [
+                              'সমাধান হওয়া জায়গায় "Resolved" ভোট দিন ও ভাঙা রাস্তা রিপোর্ট করুন।',
+                              'ডেঙ্গু প্রতিরোধে জমা পানি সরান ও সিটি কর্পোরেশন ফগিং টিমে জানান।',
+                              'পানিবাহিত রোগ এড়াতে বিশুদ্ধ পানি ও ORS ব্যবহার করুন।',
+                            ],
+                            itemsEn: [
+                              'Mark cleared spots as "Resolved" & report road damage.',
+                              'Drain stagnant water to prevent dengue & request fogging.',
+                              'Use purified drinking water & ORS to prevent waterborne illness.',
+                            ],
+                          },
+                        ].map((p) => (
+                          <div
+                            key={p.badge}
+                            className={`rounded-xl border p-4 soft-panel ${p.color}`}
+                          >
+                            <span className="inline-block rounded-md bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#0284C7] border border-slate-200">
+                              {p.badge}
+                            </span>
+                            <h3 className="mt-2 text-base font-extrabold text-slate-900">
+                              {lang === 'bn' ? p.phaseBn : p.phaseEn}
+                            </h3>
+                            <ul className="mt-2.5 space-y-2 text-xs text-slate-700 muted-text leading-relaxed">
+                              {(lang === 'bn' ? p.itemsBn : p.itemsEn).map((it, i) => (
+                                <li key={i} className="flex items-start gap-2">
+                                  <span className="font-bold text-[#0891B2]">✓</span>
+                                  <span>{it}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
                   </div>
                 }
               />
@@ -789,6 +998,125 @@ export function App() {
                       cleanups={dashboard.cleanups}
                       onJoinCleanup={handleJoinCleanup}
                     />
+                    {/* 4 Urban Hazards & Citizen Action Guide */}
+                    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm surface-card">
+                      <div className="mb-4">
+                        <h2 className="text-xl font-extrabold text-slate-900">
+                          {lang === 'bn'
+                            ? 'বর্ষা ও শহরের ৪টি প্রধান ঝুঁকি এবং নাগরিক করণীয়'
+                            : '4 Key Urban Hazards & Citizen Safety Actions'}
+                        </h2>
+                        <p className="text-sm text-slate-600 muted-text">
+                          {lang === 'bn'
+                            ? 'প্রতিটি সমস্যার ধরন বুঝে দ্রুত রিপোর্ট করুন ও নিজেকে সুরক্ষিত রাখুন'
+                            : 'Identify each hazard type, report with a photo, and stay safe'}
+                        </p>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        {[
+                          {
+                            img: '/images/flood-dhaka-1.jpg',
+                            titleBn: 'বর্ষায় জলাবদ্ধতা',
+                            titleEn: 'Monsoon Waterlogging',
+                            tipBn: 'পানির উচ্চতা (গোড়ালি/হাঁটু/কোমর) উল্লেখ করে রিপোর্ট করুন ও বিকল্প রুট নিন।',
+                            tipEn: 'Report water depth (Ankle/Knee/Waist) and use safe routes.',
+                          },
+                          {
+                            img: '/images/drain-bd.jpg',
+                            titleBn: 'খোলা ম্যানহোল ও ড্রেন',
+                            titleEn: 'Open Manholes & Drains',
+                            tipBn: 'পানির নিচে থাকা খোলা ম্যানহোলে লাল পতাকা/ব্যারিকেড দিন ও জরুরি রিপোর্ট করুন।',
+                            tipEn: 'Mark uncovered pits with red flags & alert Ward Authority.',
+                          },
+                          {
+                            img: '/images/road-broken-1.jpg',
+                            titleBn: 'ভাঙা রাস্তা ও গর্ত',
+                            titleEn: 'Broken Roads & Potholes',
+                            tipBn: 'অ্যাম্বুলেন্স ও জরুরি গাড়ির নিরাপদ চলাচলের জন্য ভাঙা রাস্তার লোকেশন পিন করুন।',
+                            tipEn: 'Pin water-filled craters to keep ambulance routes clear.',
+                          },
+                          {
+                            img: '/images/garbage-dhaka.jpg',
+                            titleBn: 'ময়লার স্তূপ ও ড্রেন ব্লক',
+                            titleEn: 'Garbage & Clogged Drains',
+                            tipBn: 'ড্রেনের মুখের পলিথিন পরিষ্কার করতে কমিউনিটি ক্লিনআপ টিমে যোগ দিন।',
+                            tipEn: 'Join local cleanup drives to clear plastic-choked culverts.',
+                          },
+                        ].map((h) => (
+                          <div
+                            key={h.titleEn}
+                            className="rounded-xl border border-slate-200 bg-[#F8FAFC] overflow-hidden soft-panel"
+                          >
+                            <img src={h.img} alt={h.titleEn} className="h-32 w-full object-cover" />
+                            <div className="p-3.5">
+                              <h3 className="text-sm font-extrabold text-slate-900">
+                                {lang === 'bn' ? h.titleBn : h.titleEn}
+                              </h3>
+                              <p className="mt-1 text-xs text-slate-600 muted-text leading-relaxed">
+                                {lang === 'bn' ? h.tipBn : h.tipEn}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+
+                    {/* Nearest Shelters Quick Summary on Dashboard */}
+                    <section className="rounded-2xl border border-teal-200 bg-white p-6 shadow-sm surface-card">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                          <h2 className="text-xl font-extrabold text-slate-900">
+                            {lang === 'bn'
+                              ? `${dashboard.area.name_bn}-এর নিকটবর্তী আশ্রয়কেন্দ্র ও চিকিৎসা সেবা`
+                              : `Nearest Safe Shelters & Medical Aid — ${dashboard.area.name_en}`}
+                          </h2>
+                          <p className="text-sm text-slate-600 muted-text">
+                            {lang === 'bn'
+                              ? 'জরুরি অবস্থায় সরাসরি Google Maps-এ পথ দেখে আশ্রয়কেন্দ্রে পৌঁছান'
+                              : 'Direct Google Maps walking directions during flood emergencies'}
+                          </p>
+                        </div>
+                        <Link
+                          to="/relief"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-teal-50 px-4 py-2 text-sm font-bold text-teal-800 hover:bg-teal-100"
+                        >
+                          <span>{lang === 'bn' ? 'ত্রাণ ও স্বাস্থ্য কেন্দ্র' : 'Relief & Health Hub'}</span>
+                          <ArrowRight className="h-4 w-4" />
+                        </Link>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {dashboard.shelters.map((s) => (
+                          <div
+                            key={s.id}
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50/40 p-4"
+                          >
+                            <div>
+                              <span className="text-xs font-extrabold uppercase text-teal-800">
+                                {s.shelter_type}
+                              </span>
+                              <h3 className="text-base font-extrabold text-slate-900 mt-0.5">
+                                {lang === 'bn' ? s.name_bn : s.name_en}
+                              </h3>
+                              <p className="text-sm text-slate-600 muted-text">
+                                Capacity: {s.capacity} • 📞 {s.phone}
+                              </p>
+                            </div>
+                            <a
+                              href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                                `${s.name_en}, ${dashboard.area.name_en}, Bangladesh`
+                              )}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-teal-800"
+                            >
+                              <ExternalLink className="h-3.5 w-3.5" />
+                              <span>Google Maps</span>
+                            </a>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+
                     {/* Division-by-Division Real Bangladesh Climate Problem Gallery */}
                     <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm surface-card">
                       <div className="mb-4">
@@ -879,6 +1207,98 @@ export function App() {
                       areas={areas}
                       onSelectArea={(slug) => handleSelectArea(slug)}
                     />
+
+                    {/* Unique Section Above Footer: 72-Hour Flood & Monsoon Action Timeline */}
+                    <section className="rounded-2xl border border-cyan-200 bg-white p-6 shadow-sm surface-card">
+                      <div className="mb-5">
+                        <span className="inline-block rounded-full bg-cyan-50 px-3 py-1 text-xs font-extrabold text-[#0891B2] border border-cyan-200 mb-2">
+                          {lang === 'bn' ? 'দুর্যোগ প্রস্তুতি গাইড' : '72-Hour Preparedness Protocol'}
+                        </span>
+                        <h2 className="text-xl font-extrabold text-slate-900">
+                          {lang === 'bn'
+                            ? 'বন্যা ও জলাবদ্ধতা মোকাবেলায় ৭২ ঘণ্টার নাগরিক অ্যাকশন টাইমলাইন'
+                            : '72-Hour Monsoon & Flood Citizen Action Timeline'}
+                        </h2>
+                        <p className="text-sm text-slate-600 muted-text">
+                          {lang === 'bn'
+                            ? 'ভারী বৃষ্টির আগে, জলাবদ্ধতা চলাকালীন এবং পানি নামার পর কী পদক্ষেপ নেবেন'
+                            : 'Step-by-step community actions before rain, during flooding, and post-recession'}
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        {[
+                          {
+                            phaseBn: 'ধাপ ১: বৃষ্টির আগে (প্রতিরোধ)',
+                            phaseEn: 'Phase 1: Before Heavy Rain',
+                            badge: '0–24 HRS',
+                            color: 'border-sky-200 bg-sky-50/40',
+                            itemsBn: [
+                              'বাড়ির সামনের ড্রেন ও কালভার্টের পলিথিন পরিষ্কার করুন।',
+                              'অফলাইন মোডের জন্য এলাকার ম্যাপ ও আশ্রয়কেন্দ্র সেভ রাখুন।',
+                              'জরুরি ওষুধ, শুকনো খাবার, টর্চ ও পাওয়ার ব্যাংক চার্জ দিন।',
+                            ],
+                            itemsEn: [
+                              'Clear plastic waste from neighborhood drain grates.',
+                              'Cache local shelters & hazards for Offline Emergency Mode.',
+                              'Charge power banks and pack dry food & essential medicine.',
+                            ],
+                          },
+                          {
+                            phaseBn: 'ধাপ ২: জলাবদ্ধতা চলাকালীন (সুরক্ষা)',
+                            phaseEn: 'Phase 2: During Waterlogging',
+                            badge: '24–48 HRS',
+                            color: 'border-amber-200 bg-amber-50/40',
+                            itemsBn: [
+                              'খোলা ম্যানহোল ও বৈদ্যুতিক খুঁটি থেকে অন্তত ১০ ফুট দূরে থাকুন।',
+                              'পানির উচ্চতা (গোড়ালি/হাঁটু/কোমর) ম্যাপে রিপোর্ট করে প্রতিবেশীদের সতর্ক করুন।',
+                              '১-ক্লিক অ্যালার্ট কার্ড পরিবারের WhatsApp গ্রুপে শেয়ার করুন।',
+                            ],
+                            itemsEn: [
+                              'Stay 10ft clear of submerged open manholes & electric poles.',
+                              'Report water depth on Amar Alaka to warn commuters.',
+                              'Share the 1-Click Alert Card with family & neighbors.',
+                            ],
+                          },
+                          {
+                            phaseBn: 'ধাপ ৩: পানি নামার পর (পুনরুদ্ধার)',
+                            phaseEn: 'Phase 3: Post-Flood Recovery',
+                            badge: '48–72 HRS',
+                            color: 'border-emerald-200 bg-emerald-50/40',
+                            itemsBn: [
+                              'সমাধান হওয়া জায়গায় "Resolved" ভোট দিন ও ভাঙা রাস্তা রিপোর্ট করুন।',
+                              'ডেঙ্গু প্রতিরোধে জমা পানি সরান ও সিটি কর্পোরেশন ফগিং টিমে জানান।',
+                              'পানিবাহিত রোগ এড়াতে বিশুদ্ধ পানি ও ORS ব্যবহার করুন।',
+                            ],
+                            itemsEn: [
+                              'Mark cleared spots as "Resolved" & report road damage.',
+                              'Drain stagnant water to prevent dengue & request fogging.',
+                              'Use purified drinking water & ORS to prevent waterborne illness.',
+                            ],
+                          },
+                        ].map((p) => (
+                          <div
+                            key={p.badge}
+                            className={`rounded-xl border p-4 soft-panel ${p.color}`}
+                          >
+                            <span className="inline-block rounded-md bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#0284C7] border border-slate-200">
+                              {p.badge}
+                            </span>
+                            <h3 className="mt-2 text-base font-extrabold text-slate-900">
+                              {lang === 'bn' ? p.phaseBn : p.phaseEn}
+                            </h3>
+                            <ul className="mt-2.5 space-y-2 text-xs text-slate-700 muted-text leading-relaxed">
+                              {(lang === 'bn' ? p.itemsBn : p.itemsEn).map((it, i) => (
+                                <li key={i} className="flex items-start gap-2">
+                                  <span className="font-bold text-[#0891B2]">✓</span>
+                                  <span>{it}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
                   </div>
                 }
               />
@@ -954,8 +1374,13 @@ export function App() {
                   />
                 }
               />
+
+              {/* PAGE 7: CIVIC BUDGET AUDIT & FAMILY RESCUE HUB */}
+              <Route
+                path="/civic-hub"
+                element={<CivicAuditAndRescueHub lang={lang} area={dashboard.area} />}
+              />
             </Routes>
-          )
         )}
       </main>
 

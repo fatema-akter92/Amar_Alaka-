@@ -150,6 +150,10 @@ class Command(BaseCommand):
                 ('open_manhole', 'critical', 'none', f'Collapsed drain slab near {short_name} Bus Stand', f'{short_bn} বাসস্ট্যান্ডের কাছে ভাঙা ড্রেন স্ল্যাব', 'Needs immediate bamboo barrier & warning flag.', 'ড্রেনের স্ল্যাব ভেঙে গেছে; জরুরি লাল ব্যারিকেড প্রয়োজন।', f'{short_name} Bus Stand', -0.0008, -0.0017, d2, 14, 0, 'dispatched', 'Red warning barrier ordered'),
                 ('broken_road', 'medium', 'none', f'Submerged broken lane near {short_name} Bazar', f'{short_bn} বাজার রোডে কাদা-পানিতে ভাঙা রাস্তা', 'Damaged road surface after monsoon runoff.', 'বৃষ্টিতে রাস্তার একাংশ ভেঙে চলাচল ঝুঁকিপূর্ণ।', f'{short_name} Bazar Road', -0.0019, -0.0004, r2, 9, 1, 'pending', ''),
                 ('garbage_pile', 'medium', 'none', f'Roadside waste pile blocking street drain in {short_name}', f'{short_bn} রাস্তার ড্রেনের ওপর ময়লার স্তূপ', 'Needs community cleanup before next heavy rain.', 'বৃষ্টির আগেই ড্রেন পরিষ্কার করা জরুরি।', f'{short_name} Market Drain', -0.0005, 0.0020, g2, 10, 2, 'pending', ''),
+                ('open_manhole', 'critical', 'none', f'Manhole cover replaced at {short_name} College Road', f'{short_bn} কলেজ রোডে খোলা ম্যানহোলে ঢাকনা বসানো হয়েছে', 'New RCC slab installed by Ward Authority.', 'ওয়ার্ড কর্তৃপক্ষের উদ্যোগে নতুন ঢাকনা স্থাপন সম্পন্ন।', f'{short_name} College Gate', 0.0012, 0.0009, d1, 3, 18, 'resolved', 'New concrete manhole cover installed & verified'),
+                ('garbage_pile', 'medium', 'none', f'Culvert plastic waste cleared in {short_name}', f'{short_bn} কালভার্টের ময়লার স্তূপ পরিষ্কার সম্পন্ন', 'City Corp & volunteers cleared 1.5 tons of waste.', 'সিটি কর্পোরেশন ও ভলান্টিয়াররা ড্রেনের মুখ পরিষ্কার করেছে।', f'{short_name} East Culvert', -0.0011, 0.0014, g1, 2, 22, 'resolved', 'Drain desilting & waste removal completed'),
+                ('waterlogging', 'medium', 'ankle', f'Waterlogging pumped out near {short_name} Clinic', f'{short_bn} ক্লিনিক রোডের জলাবদ্ধতা নিষ্কাশন সম্পন্ন', 'Portable suction pump cleared stagnant water in 2 hours.', 'পোর্টেবল পাম্প দিয়ে জমা পানি সরানো হয়েছে।', f'{short_name} Clinic Road', 0.0007, -0.0014, f1, 4, 15, 'resolved', 'Suction pump operation completed'),
+                ('broken_road', 'medium', 'none', f'Roadside pothole & shoulder erosion in {short_name}', f'{short_bn} উত্তর পাড়ায় রাস্তার পাশ ভেঙে গর্ত', 'Needs brick-chip temporary leveling.', 'অস্থায়ী ইটের খোয়া ফেলে সমান করা প্রয়োজন।', f'{short_name} North Para', -0.0014, -0.0008, r1, 12, 1, 'dispatched', 'Road repair crew scheduled for tomorrow'),
             ]
 
             for cat, sev, depth, t_en, t_bn, d_en, d_bn, lm, dlat, dlon, p_img, still, res, a_stat, a_note in seed_reports:
@@ -169,6 +173,7 @@ class Command(BaseCommand):
                     photo_url=p_img,
                     still_there_count=still,
                     resolved_count=res,
+                    status='resolved' if a_stat == 'resolved' else 'active',
                     authority_status=a_stat,
                     authority_note=a_note,
                 )

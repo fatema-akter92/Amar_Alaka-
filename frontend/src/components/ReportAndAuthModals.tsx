@@ -71,24 +71,6 @@ export function AuthModal({ lang, onClose, onSuccess }: AuthModalProps) {
     }
   };
 
-  const instantDemoLogin = async (demoEmail: string, demoPass: string, demoRole: UserRole) => {
-    setMode('login');
-    setRole(demoRole);
-    setEmail(demoEmail);
-    setPassword(demoPass);
-    setError('');
-    setLoading(true);
-    try {
-      const res = await loginApi(demoEmail, demoPass);
-      onSuccess(res.token, res.user);
-      onClose();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Demo login failed');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4">
       <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl surface-card max-h-[92vh] overflow-y-auto">
@@ -239,32 +221,14 @@ export function AuthModal({ lang, onClose, onSuccess }: AuthModalProps) {
           </button>
         </form>
 
-        <div className="mt-4 flex flex-col gap-2 border-t border-slate-200 pt-3.5 text-center">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => instantDemoLogin('judge@amarelaka.com', 'Demo@1234', 'resident')}
-              className="rounded-xl border border-sky-200 bg-sky-50 py-2 px-2.5 text-xs font-bold text-sky-900 hover:bg-sky-100 cursor-pointer"
-            >
-              {lang === 'bn'
-                ? '⚡ ১-ক্লিক এলাকাবাসী ডেমো লগইন'
-                : '⚡ 1-Click Resident Demo'}
-            </button>
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => instantDemoLogin('authority@amarelaka.com', 'Auth@1234', 'authority')}
-              className="rounded-xl border border-cyan-200 bg-cyan-50 py-2 px-2.5 text-xs font-bold text-cyan-900 hover:bg-cyan-100 cursor-pointer"
-            >
-              {lang === 'bn'
-                ? '⚡ ১-ক্লিক কর্তৃপক্ষ ডেমো লগইন'
-                : '⚡ 1-Click Authority Demo'}
-            </button>
+        <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-200 pt-3.5">
+          <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3 text-xs text-slate-700 soft-panel">
+            <div className="font-extrabold text-slate-900 mb-1">
+              {lang === 'bn' ? 'ডেমো অ্যাকাউন্ট (Demo Accounts & Credentials):' : 'Demo Accounts & Credentials:'}
+            </div>
+            <div>• Resident: <b>judge@amarelaka.com</b> / <b>Demo@1234</b></div>
+            <div>• Authority: <b>authority@amarelaka.com</b> / <b>Auth@1234</b></div>
           </div>
-          <p className="text-[11px] text-slate-500">
-            Resident: <b>judge@amarelaka.com / Demo@1234</b> • Authority: <b>authority@amarelaka.com / Auth@1234</b>
-          </p>
 
           <button
             type="button"
@@ -272,7 +236,7 @@ export function AuthModal({ lang, onClose, onSuccess }: AuthModalProps) {
               setMode(mode === 'login' ? 'register' : 'login');
               setError('');
             }}
-            className="mt-1 text-sm font-bold text-[#0284C7] hover:underline cursor-pointer"
+            className="text-center text-sm font-bold text-[#0284C7] hover:underline cursor-pointer"
           >
             {mode === 'login'
               ? lang === 'bn'
