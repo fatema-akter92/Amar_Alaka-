@@ -222,14 +222,6 @@ export function AuthModal({ lang, onClose, onSuccess }: AuthModalProps) {
         </form>
 
         <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-200 pt-3.5">
-          <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3 text-xs text-slate-700 soft-panel">
-            <div className="font-extrabold text-slate-900 mb-1">
-              {lang === 'bn' ? 'ডেমো অ্যাকাউন্ট (Demo Accounts & Credentials):' : 'Demo Accounts & Credentials:'}
-            </div>
-            <div>• Resident: <b>judge@amarelaka.com</b> / <b>Demo@1234</b></div>
-            <div>• Authority: <b>authority@amarelaka.com</b> / <b>Auth@1234</b></div>
-          </div>
-
           <button
             type="button"
             onClick={() => {
