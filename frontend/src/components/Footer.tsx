@@ -8,7 +8,7 @@ interface FooterProps {
 
 export function Footer({ lang }: FooterProps) {
   return (
-    <footer className="mt-8 border-t-2 border-[#0284C7]/25 bg-white text-slate-700 surface-card shadow-inner">
+    <footer className="mt-8 border-t border-slate-200 bg-white text-slate-700 surface-card">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {/* Brand & Local Mission */}

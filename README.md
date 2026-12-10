@@ -14,11 +14,11 @@
 
 ---
 
-## Overview
+## Project Overview
 
-**Amar Alaka (আমার এলাকা)** is a full-stack, bilingual (**বাংলা / English**) civic-climate web application built to bridge **real-time meteorological & drainage data** with **community ground-truth reporting** and **Union Parishad / Ward Authority action** across flood- and waterlogging-prone regions of Bangladesh.
+**Amar Alaka (আমার এলাকা)** is a full-stack, bilingual (**বাংলা / English**) civic-climate web application built to bridge **real-time meteorological & drainage data** with **community ground-truth reporting**, **relief coordination**, and **City Corporation / Union Parishad / UNICEF field actions** across flood- and waterlogging-prone regions of Bangladesh.
 
-Instead of relying solely on generic city-wide weather forecasts, Amar Alaka combines live rainfall data, drainage capacity, citizen photo reports (waterlogging depth, open manholes, broken roads, clogged drainage canals), and official ward-level dispatch into one unified decision-support system.
+Traditional weather apps only show city-wide rainfall forecasts—they do not tell citizens which street has knee-deep water, where an uncovered manhole lies hidden beneath rainwater, which drainage canal is choked with plastic waste, or what official actions local authorities have taken. **Amar Alaka** unifies **23 climate-vulnerable areas across 5 regions of Bangladesh** (Dhaka, Sylhet & Sunamganj, Noakhali & Feni, Chattogram & Cumilla, Kurigram, Sirajganj, Barishal & Satkhira) into a single, accessible, offline-ready platform.
 
 ---
 
@@ -26,34 +26,48 @@ Instead of relying solely on generic city-wide weather forecasts, Amar Alaka com
 
 | Layer | Technology Used | Purpose |
 | :--- | :--- | :--- |
-| **Frontend UI** | **React 19**, **TypeScript**, **Vite**, **React Router** | Multi-page SPA (`/`, `/map`, `/planner`, `/authority`, `/assistant`) |
-| **Styling & Design** | **Tailwind CSS v4** (`@tailwindcss/vite`), **Lucide Icons** | Off-white (`#F8FAFC`) + Cyan (`#0891B2`) + Ocean Blue (`#0284C7`) UI, High-Contrast & `A+` Accessibility modes |
-| **Backend API** | **Django 6**, **Django REST Framework**, **Token Auth** | REST APIs for risk scoring, simulation, action planning, auth & authority dispatch |
-| **Database** | **SQLite** (`db.sqlite3`) | Stores 23 Bangladesh areas, 184+ hazard reports, shelters, cleanups & user profiles |
-| **Live Weather** | **Open-Meteo Forecast API** | Real-time temperature, 12h rainfall forecast & precipitation probability (with 5-min cache + offline fallback) |
-| **Maps & Routing** | **Leaflet + OpenStreetMap**, **Esri Satellite**, **Google Maps** | Interactive hazard & drainage canal map, satellite toggle, keyless Google Maps embed & walking directions |
-| **Field Photography** | **Wikimedia Commons** + **HTML5 Camera/File Upload** | Genuine Bangladesh flood/drainage photos + direct mobile camera/gallery upload with client-side compression |
-| **Offline & Voice** | **Service Worker (`sw.js`)**, **Web Speech API** | Low-Internet Emergency Mode cache + voice input & audio read-aloud |
+| **Frontend** | **React 19**, **TypeScript**, **Vite**, **React Router** | 7-page responsive SPA (`/`, `/map`, `/planner`, `/authority`, `/assistant`, `/relief`, `/civic-hub`) |
+| **Styling & Accessibility** | **Tailwind CSS v4** (`@tailwindcss/vite`), **Lucide Icons** | Off-white (`#F8FAFC`), Cyan (`#0891B2`) & Ocean Blue (`#0284C7`) UI + High-Contrast Dark Mode |
+| **Backend API** | **Django 6**, **Django REST Framework**, **Token Auth** | REST endpoints for auth, dashboards, hazard reports, authority dispatch, missions & relief |
+| **Database** | **SQLite** (`db.sqlite3`) | Pre-seeded with 23 Bangladesh areas, 277+ hazard reports, 46 City Corp/UNICEF missions & 46 relief items |
+| **Live Weather** | **Open-Meteo Forecast API** | Real-time temperature, 12h rainfall forecast & precipitation probability (5-min cache + offline fallback) |
+| **Maps & Routing** | **Leaflet**, **Google Street/Hybrid Tiles (`hl=bn`)**, **OpenStreetMap** | Keyless interactive hazard & drainage canal map, `My GPS` locator & Google Maps routing |
+| **Field Media** | **Local Verified Assets (`public/images/`)** + **HTML5 Camera Upload** | 14 genuine Bangladesh flood/drainage/road photos + direct mobile camera/gallery upload with compression |
+| **Offline & Voice** | **Service Worker (`sw.js`)**, **Web Speech API** | Instant snapshot fallback (`< 0.5s` load), Low-Internet Emergency Mode & voice input/read-aloud |
 
 ---
 
-## Core Capabilities
+## All 7 Platform Panels & Features
 
-1. **Nationwide Climate Risk Dashboard (`/`)**:
-   - Covers **23 flood & waterlogging hotspots** across **Dhaka, Sylhet & Sunamganj, Noakhali & Feni, Chattogram & Cumilla, Kurigram, Sirajganj, Barishal & Satkhira**.
-   - Computes a transparent **Composite Risk Score (0–100)** from live rainfall, drainage capacity, elevation, and verified hazard reports.
-   - Displays a **Division-by-Division Climate Overview** and **On-Ground Visual Reports**.
-2. **Live Hazard, Drainage & Google Maps (`/map`)**:
-   - Interactive map with **Primary Drainage Canals & Blocked Tributaries**, **4 Hazard Categories** (`Waterlogging`, `Open Manhole`, `Broken Road`, `Clogged Drain / Garbage`), **Safe Shelters**, and **Street / Satellite / Keyless Google Maps** modes.
-   - Community verification voting (`Still There` vs `Resolved`) and direct Google Maps walking directions.
-3. **What-if Climate Simulator & Dual-Mode AI Action Planner (`/planner`)**:
-   - Simulates how rainfall changes, drain/garbage clearance, and response resources affect area risk (explicitly labeled as an illustrative rule-based simulation).
-   - Generates **Civic Budget Priorities** (putting life-safety open manholes first) and **Community Micro-Actions** with working `Join Cleanup` volunteer tracking, plus a **Bangladesh Region Resilience Leaderboard**.
-4. **Union Parishad / Ward Authority Action Center (`/authority`)**:
-   - Dual-role authentication (**Resident** vs **Union Parishad / Ward Authority**).
-   - Authority accounts can inspect the triage queue, add official action notes, **Dispatch Teams**, and **Mark Resolved** in real time.
-5. **Voice-First Bangla Assistant, Evidence Panel & Emergency Hub (`/assistant`)**:
-   - Grounded bilingual Q&A citing live Open-Meteo data and active community reports, with Web Speech API voice input, audio read-aloud, 1-click WhatsApp/Messenger **Alert Card**, **Evidence & Confidence Panel**, and **Offline Emergency Checklist** (`999`, `16163`, `16162`, `16263`, `1090`).
+1. **Executive Climate Risk Dashboard (`/`):**
+   - **Instant Load:** Renders immediately via bundled snapshot data while syncing live backend telemetry in the background.
+   - **Composite Risk Score (0–100):** Combines live Open-Meteo rainfall, area drainage capacity, elevation, and active hazards (`Waterlogging`, `Open Manhole`, `Broken Road`, `Garbage / Drain Block`) with clear contributing reasons.
+   - **Visual Hazard Guides, Nearest Shelters, Division Overview, Region Resilience Leaderboard & 72-Hour Preparedness Timeline.**
+2. **Live Hazard, Drainage & Google Maps (`/map`):**
+   - Switchable **Google Street (`hl=bn`)**, **Google Hybrid Satellite**, and **OpenStreetMap** layers without requiring any API key.
+   - Displays **Primary Drainage Canals**, **Blocked Tributaries**, **Safe Shelters**, `My GPS` button, category filters, and community verification (`Still There` / `Resolved`).
+3. **Climate Scenario Simulator & Dual-Mode AI Action Planner (`/planner`):**
+   - **Scenario Simulator:** Adjust rainfall shock, drainage clearance, and response capacity to compare Baseline vs Simulated risk scores (explicitly labeled as an illustrative rule-based simulation).
+   - **Dual-Mode AI Action Planner:** Ranks budget-constrained **Civic Actions** (putting life-safety open manholes first) alongside **Community Cleanup Drives** (`Join Cleanup`).
+4. **Union Parishad, City Corp & UNICEF Hub (`/authority`):**
+   - Dual-role authentication (**Resident** vs **Ward Authority**).
+   - **City Corp & UNICEF WASH Missions:** Track and advance Safe Water, Child WASH, and Dengue Fogging drives.
+   - **Accountability Dispatch Queue:** Filter hazards (`All`, `Pending`, `Dispatched`, `Resolved`), add official notes, dispatch response teams, and mark cases resolved.
+5. **Voice-First Bangla AI, Evidence & Emergency Hub (`/assistant`):**
+   - Grounded bilingual Q&A citing live weather and active community reports, with voice input, audio read-aloud, 1-click WhatsApp/Messenger **Alert Card**, **Evidence & Confidence Panel**, and **Offline Preparedness Checklist**.
+6. **Community Relief & Health Hub (`/relief`):**
+   - **Relief Supply Pledger:** Track and pledge Safe Water, ORS, and Medicine needs.
+   - **Flood Health Triage & Volunteer Directory:** First-aid steps for waterborne diarrhea, dengue, and electric shock + filterable Emergency Blood & Rescue Volunteers.
+7. **Citizen Vote & Rescue Hub (`/civic-hub`):**
+   - **Civic Budget & Work Citizen Vote:** Inspect ward repair budgets and vote on work quality (`Quality OK` / `Flag`).
+   - **Family Safety Check-in & Boat Rescue:** Post `Need Boat / Rescue` or `I'm Safe` updates for real-time community response.
+
+---
+
+## Functional vs Planned Transparency
+
+- **Fully Functional:** Dual-role auth, 23-area live Open-Meteo weather integration, 277+ hazard reports with mobile photo upload, community voting, authority dispatch, City Corp/UNICEF missions, relief pledging, climate simulator, action planner, voice assistant, offline caching, and citizen vote/rescue UI.
+- **Illustrative / Frontend-State Scope:** The Climate Scenario Simulator uses a transparent rule-based formula rather than a trained hydrological ML model; the Civic Budget Vote & Family Rescue feed in `/civic-hub` and Blood Directory in `/relief` run on interactive client state for instant demonstration.
 
 ---
 
@@ -71,15 +85,14 @@ Regular Sign Up and Email/Password Login are supported for both roles. For evalu
 ## How to Run Locally
 
 ### Option 1: One-Click Launcher (Windows)
-From the project root (`d:\Hackathon 2`), run:
+From `d:\Hackathon 2`, run:
 ```cmd
 start.bat
 ```
-This automatically starts both the Django backend (`http://127.0.0.1:8000`) and React frontend (`http://localhost:5173`) and opens your browser.
+Starts both Django (`http://127.0.0.1:8000`) and React (`http://localhost:5173`) and opens your browser.
 
-### Option 2: Manual Terminal Setup
-
-**1. Backend (Django + SQLite)**
+### Option 2: Manual Setup
+**Backend (Django + SQLite):**
 ```powershell
 cd backend
 .\venv\Scripts\activate
@@ -88,16 +101,15 @@ python manage.py seed_dhaka
 python manage.py runserver
 ```
 
-**2. Frontend (React + Vite + Tailwind CSS)**
+**Frontend (React + Vite + Tailwind CSS):**
 ```powershell
 cd frontend
 npm install
 npm run dev
 ```
-Open **http://localhost:5173** in your browser.
 
 ---
 
 ## AI Tools & Data Attribution
-- **AI Coding & Architecture Tools Used:** Google Antigravity, Gemini brainstroming Chatgpt.
-- **Data & Media Sources:** Open-Meteo Weather API, OpenStreetMap, Google Maps, Wikimedia Commons (genuine Bangladesh flood, drainage, and infrastructure photographs).
+- **AI Coding & Architecture Tools Used:** Google Antigravity, Gemini.
+- **Data & Media Sources:** Open-Meteo Weather API, Google Maps, OpenStreetMap, Wikimedia Commons (verified Bangladesh flood, drainage, and infrastructure photographs).
