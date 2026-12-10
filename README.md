@@ -129,5 +129,5 @@ npm run dev
 ---
 
 ## AI Tools & Data Attribution
-- **AI Coding & Architecture Tools Used:** Google Antigravity, Gemini.
+- **AI Coding & Architecture Tools Used:** Google Antigravity, Claude, Brainstroming_Chatgpt.
 - **Data & Media Sources:** Open-Meteo Weather API, Google Maps, OpenStreetMap, Wikimedia Commons (verified Bangladesh flood, drainage, and infrastructure photographs).
