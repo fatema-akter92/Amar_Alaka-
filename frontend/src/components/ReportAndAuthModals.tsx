@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Building2, Camera, Lock, Mail, MapPin, User, Users, X } from 'lucide-react';
 import { createReportApi, loginApi, registerApi } from '../api';
+import { INITIAL_AREAS } from '../fallbackData';
 import type { Area, AuthUser, HazardCategory, HazardReport, Lang, UserRole } from '../types';
 
 const DEFAULT_CATEGORY_PHOTO: Record<HazardCategory, string> = {
@@ -39,14 +40,25 @@ function compressImageToDataUrl(file: File): Promise<string> {
 
 interface AuthModalProps {
   lang: Lang;
+  areas?: Area[];
   onClose: () => void;
   onSuccess: (token: string, user: AuthUser) => void;
 }
 
-export function AuthModal({ lang, onClose, onSuccess }: AuthModalProps) {
+const REGION_OPTIONS: Array<{ value: string; labelBn: string; labelEn: string }> = [
+  { value: 'Dhaka', labelBn: 'ঢাকা বিভাগ (Dhaka)', labelEn: 'Dhaka Division' },
+  { value: 'Sylhet Division', labelBn: 'সিলেট ও সুনামগঞ্জ (Sylhet & Sunamganj)', labelEn: 'Sylhet & Sunamganj' },
+  { value: 'Noakhali & Feni', labelBn: 'নোয়াখালী ও ফেনী (Noakhali & Feni)', labelEn: 'Noakhali & Feni' },
+  { value: 'Chattogram & Cumilla', labelBn: 'চট্টগ্রাম ও কুমিল্লা (Chattogram & Cumilla)', labelEn: 'Chattogram & Cumilla' },
+  { value: 'Northern & Coastal', labelBn: 'কুড়িগ্রাম, সিরাজগঞ্জ, বরিশাল ও সাতক্ষীরা', labelEn: 'Kurigram, Sirajganj, Barishal & Satkhira' },
+  { value: 'All Bangladesh', labelBn: 'সমগ্র বাংলাদেশ (All Bangladesh)', labelEn: 'All Bangladesh' },
+];
+
+export function AuthModal({ lang, areas = INITIAL_AREAS, onClose, onSuccess }: AuthModalProps) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [role, setRole] = useState<UserRole>('resident');
-  const [assignedZone, setAssignedZone] = useState('Mirpur');
+  const [selectedRegion, setSelectedRegion] = useState('Dhaka');
+  const [assignedZone, setAssignedZone] = useState('Mirpur-10 Circle, Dhaka');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -144,20 +156,57 @@ export function AuthModal({ lang, onClose, onSuccess }: AuthModalProps) {
 
               <div>
                 <label className="block text-sm font-semibold text-slate-700 mb-1">
-                  {lang === 'bn' ? 'দায়িত্বপ্রাপ্ত এলাকা / জোন' : 'Assigned Zone'}
+                  {lang === 'bn' ? 'বিভাগ / জেলা (Region / District)' : 'Region / District'}
+                </label>
+                <select
+                  value={selectedRegion}
+                  onChange={(e) => {
+                    const nextRegion = e.target.value;
+                    setSelectedRegion(nextRegion);
+                    if (nextRegion === 'All Bangladesh') {
+                      setAssignedZone('All Bangladesh');
+                    } else {
+                      const matching = areas.filter((a) => a.parent_zone === nextRegion);
+                      setAssignedZone(matching[0]?.name_en || nextRegion);
+                    }
+                  }}
+                  className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm font-semibold"
+                >
+                  {REGION_OPTIONS.map((reg) => (
+                    <option key={reg.value} value={reg.value}>
+                      {lang === 'bn' ? reg.labelBn : reg.labelEn}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1">
+                  {lang === 'bn' ? 'দায়িত্বপ্রাপ্ত এলাকা / জোন' : 'Assigned Area / Zone'}
                 </label>
                 <select
                   value={assignedZone}
                   onChange={(e) => setAssignedZone(e.target.value)}
                   className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm font-semibold"
                 >
-                  <option value="Mirpur">Mirpur</option>
-                  <option value="Uttara">Uttara</option>
-                  <option value="Dhanmondi">Dhanmondi</option>
-                  <option value="Mohammadpur">Mohammadpur</option>
-                  <option value="Old Dhaka">Old Dhaka</option>
-                  <option value="Gulshan-Badda">Gulshan-Badda</option>
-                  <option value="Motijheel-Jatrabari">Motijheel-Jatrabari</option>
+                  {selectedRegion === 'All Bangladesh' ? (
+                    <option value="All Bangladesh">
+                      {lang === 'bn' ? 'সমগ্র বাংলাদেশ (২৩টি এলাকা)' : 'All Bangladesh (23 Areas)'}
+                    </option>
+                  ) : (
+                    <>
+                      {areas
+                        .filter((a) => a.parent_zone === selectedRegion)
+                        .map((area) => (
+                          <option key={area.slug} value={area.name_en}>
+                            {lang === 'bn' ? `${area.name_bn} (${area.name_en})` : area.name_en}
+                          </option>
+                        ))}
+                      <option value={selectedRegion}>
+                        {lang === 'bn' ? `সমগ্র ${selectedRegion} অঞ্চল` : `All of ${selectedRegion}`}
+                      </option>
+                    </>
+                  )}
                 </select>
               </div>
             </>

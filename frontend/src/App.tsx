@@ -1389,6 +1389,7 @@ export function App() {
       {showAuth && (
         <AuthModal
           lang={lang}
+          areas={areas}
           onClose={() => setShowAuth(false)}
           onSuccess={(token, authUser) => {
             saveAuth(token, authUser);
