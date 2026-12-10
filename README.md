@@ -20,6 +20,24 @@
 
 Traditional weather apps only show city-wide rainfall forecasts—they do not tell citizens which street has knee-deep water, where an uncovered manhole lies hidden beneath rainwater, which drainage canal is choked with plastic waste, or what official actions local authorities have taken. **Amar Alaka** unifies **23 climate-vulnerable areas across 5 regions of Bangladesh** (Dhaka, Sylhet & Sunamganj, Noakhali & Feni, Chattogram & Cumilla, Kurigram, Sirajganj, Barishal & Satkhira) into a single, accessible, offline-ready platform.
 
+### Platform Showcase
+
+| Executive Climate Risk Dashboard | Live Hazard, Drainage & Google Maps |
+| :---: | :---: |
+| <img width="100%" alt="Executive Climate Risk Dashboard" src="screenshots/dashboard.png" /> | <img width="100%" alt="Live Hazard, Drainage & Google Maps" src="screenshots/live-map.png" /> |
+
+| City Corp, Union Parishad & UNICEF Hub | Authority Dispatch & Accountability Queue |
+| :---: | :---: |
+| <img width="100%" alt="City Corp, Union Parishad & UNICEF Hub" src="screenshots/authority.png" /> | <img width="100%" alt="Authority Dispatch & Accountability Queue" src="screenshots/authority-dispatch.png" /> |
+
+| Climate Scenario Simulator & AI Planner | Voice-First Bangla AI & Emergency Hub |
+| :---: | :---: |
+| <img width="100%" alt="Climate Scenario Simulator & AI Planner" src="screenshots/planner.png" /> | <img width="100%" alt="Voice-First Bangla AI & Emergency Hub" src="screenshots/assistant.png" /> |
+
+| Community Relief & Health Hub | Citizen Vote & Boat Rescue Hub |
+| :---: | :---: |
+| <img width="100%" alt="Community Relief & Health Hub" src="screenshots/relief.png" /> | <img width="100%" alt="Citizen Vote & Boat Rescue Hub" src="screenshots/civic-hub.png" /> |
+
 ---
 
 ## Tech Stack & Architecture
